@@ -13,6 +13,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class GadgetLight(GadgetEntity, LightEntity):
     _attr_name = "LED"
     _attr_icon = "mdi:led-on"
+    _attr_color_mode = ColorMode.BRIGHTNESS
     _attr_supported_color_modes = {ColorMode.BRIGHTNESS}
 
     def __init__(self, coordinator):
