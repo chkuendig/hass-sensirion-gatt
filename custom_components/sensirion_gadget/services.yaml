@@ -1,0 +1,81 @@
+download_history:
+  name: Download history
+  description: Download logged temperature, humidity and CO₂ into a private CSV and deduplicated archive; publish separate hourly Recorder statistics without modifying live entity history.
+  fields:
+    device_id:
+      name: Gadget
+      required: true
+      selector:
+        device:
+          integration: sensirion_gadget
+    allow_partial:
+      name: Allow incomplete download
+      description: Save received samples if notifications are missed. Missing sample timestamps remain gaps; file and metadata clearly indicate that the export is incomplete.
+      default: false
+      selector:
+        boolean:
+    max_samples:
+      name: Maximum samples
+      description: Leave at 65535 to fetch the entire available history.
+      default: 65535
+      selector:
+        number:
+          min: 1
+          max: 65535
+          mode: box
+recalibrate:
+  name: Forced recalibration
+  description: Submit a forced recalibration using a known CO₂ reference. This permanently alters sensor calibration; the request is sent once and a BLE acknowledgement is not proof of success. By default the verification prefix matches the format MyAmbience writes (constant 19637, little-endian); override it only if Sensirion provides a different value.
+  fields:
+    device_id:
+      name: Gadget
+      required: true
+      selector:
+        device:
+          integration: sensirion_gadget
+    reference_ppm:
+      name: Measured reference CO₂ (ppm)
+      required: true
+      selector:
+        number:
+          min: 400
+          max: 2000
+          mode: box
+          unit_of_measurement: ppm
+    verification_code:
+      name: Verification prefix
+      description: Two bytes in wire order as four hexadecimal digits. Default b54c is the constant MyAmbience 3.9.0 writes before the reference value. HA service-call traces may retain this input.
+      default: b54c
+      selector:
+        text:
+    confirm:
+      name: Confirm calibration
+      description: Confirm that the sensor has been operating for at least three minutes at a stable and independently verified CO₂ concentration, and that you accept the irreversible change.
+      required: true
+      selector:
+        boolean:
+set_logging_interval:
+  name: Change logging interval (erases device history)
+  description: Set the logger interval, using an interval supported by the gadget firmware. Download the onboard history first; any change erases all logged samples.
+  fields:
+    device_id:
+      name: Gadget
+      required: true
+      selector:
+        device:
+          integration: sensirion_gadget
+    seconds:
+      name: Interval in seconds
+      description: Use one of the intervals offered by the MyAmbience app (for example 300 seconds).
+      required: true
+      selector:
+        number:
+          min: 5
+          max: 86400
+          mode: box
+          unit_of_measurement: s
+    confirm_erase_history:
+      name: Confirm history deletion
+      required: true
+      selector:
+        boolean:

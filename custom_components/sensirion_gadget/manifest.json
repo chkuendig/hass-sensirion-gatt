@@ -1,0 +1,14 @@
+{
+  "domain": "sensirion_gadget",
+  "name": "Sensirion CO₂ Gadget Controls",
+  "bluetooth": [{"connectable": true, "local_name": "MyCO2*", "manufacturer_id": 1749}],
+  "codeowners": ["@chkuendig"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters", "persistent_notification", "recorder"],
+  "documentation": "https://github.com/chkuendig/hass-sensirion-gadget",
+  "issue_tracker": "https://github.com/chkuendig/hass-sensirion-gadget/issues",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": ["bleak-retry-connector==4.7.1"],
+  "version": "0.3.0"
+}

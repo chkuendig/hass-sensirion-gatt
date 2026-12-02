@@ -1,0 +1,5 @@
+{
+    "name": "Sensirion CO2 Gadget Controls",
+    "homeassistant": "2026.11.0",
+    "render_readme": true
+}

@@ -1,0 +1,21 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Select a MyCO2 gadget",
+        "description": "Add connected settings and history download. Keep the existing Sensirion BLE integration for live sensors.",
+        "data": {"address": "Gadget"}
+      },
+      "confirm": {
+        "title": "Add gadget controls",
+        "description": "Add connected controls for {name}? The existing live sensor integration is not replaced."
+      }
+    },
+    "abort": {
+      "already_configured": "This gadget is already configured.",
+      "not_supported": "This is not a Sensirion MyCO2 gadget.",
+      "no_devices_found": "No connectable MyCO2 gadget was found."
+    }
+  }
+}
