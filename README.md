@@ -1,33 +1,44 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-#  Sensirion MyCO2 Gadget (SCD4x) Controls
-This component adds connected controls and history download for the [Sensirion MyCO2 gadget](https://sensirion.com/products/catalog/SCD4x-CO2-Gadget) — Sensirion's production CO₂ traffic-light demonstrator — to Home Assistant.
+# Sensirion MyCO2 Gadget (SCD4x) Controls
 
-![Sensirion MyCO2 gadget](myco2_gadget.png)
-*(image: [Sensirion myAmbienceManual](https://github.com/Sensirion/myAmbienceManual))*
+![Sensirion CO₂ gadget controls](logo.png)
 
-The MyCO2 is a USB-powered SCD4x sensor with an RGB LED showing indoor air quality (green ≤ 1000 ppm, yellow ≤ 1600 ppm, red above) and a BLE module for the free MyAmbience app. This component complements the built-in `sensirion_ble` integration, which keeps providing the live temperature, humidity and CO₂ sensors from connectionless advertisements. Each component gets its own device, so the controls appear as **MyCO2 XXXX controls**.
+A companion integration for the [production Sensirion MyCO2 gadget](https://sensirion.com/products/catalog/SCD4x-CO2-Gadget). It adds connected settings and logger history alongside the built-in **Sensirion BLE** integration. Keep Sensirion BLE installed to receive live CO₂, temperature, and humidity readings.
 
-## What it adds
+## Features
 
-| Feature | How |
-|---|---|
-| LED status and control as a light | **LED** light entity — exportable to Apple Home through the [HomeKit integration](https://www.home-assistant.io/integrations/homekit/), like any other light |
-| Download the logged history | **Download logged history** button or `sensirion_gadget.download_history` action; private CSV, gap-aware partial exports supported |
-| Durable history in HA | Deduplicated SQLite archive plus hourly min/mean/max as external Recorder statistics |
-| Change the logging interval | `sensirion_gadget.set_logging_interval` action (erases onboard history — confirmed first) |
-| Forced recalibration | `sensirion_gadget.recalibrate` action, deliberately a service and not a UI field; needs an explicit confirmation |
-| Diagnostics | firmware version, logging interval, stored samples, last download, archive status |
+- A brightness-capable status LED light entity, suitable for HomeKit Bridge.
+- Read firmware version, logging interval, and stored sample count.
+- Download recorded measurements into private CSV files.
+- Merge repeated and partial downloads into a durable, deduplicated archive.
+- Publish separate hourly minimum, mean, and maximum measurements to Home Assistant Recorder's long-term statistics.
+- Change the onboard logging interval with explicit confirmation of history deletion.
+- Forced recalibration through a separately supplied manufacturer authorization value and a stable, independently measured CO₂ reference. Use MyAmbience unless Sensirion has provided a supported authorization value.
 
-## Setup
+The integration makes short-lived BLE connections through a local Bluetooth adapter or connectable ESPHome proxy. A strong signal is important for history transfers. Incomplete transfers are labelled, with sample gaps retained rather than fabricated.
 
-Add **Sensirion CO₂ Gadget Controls** from Bluetooth discovery or from Add integration. Requires a connectable Bluetooth adapter or an ESPHome Bluetooth proxy. There is no persistent BLE connection and no automatic polling — use **Refresh gadget settings** after changing anything in MyAmbience.
+<!-- ha-marketplace:exclude-start -->
+## Installation via Home Assistant Marketplace
 
-Install as `custom_components/sensirion_gadget`, or via HACS (custom repositories).
+[![Open the repository in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=chkuendig&repository=hass-sensirion-gadget&category=integration)
 
-## Protocol
+Requires Home Assistant 2026.11.3 or later. Open the link above or **Settings → Marketplace → Add from link**, select the repository, then install the integration. Restart Home Assistant if prompted.
 
-The GATT layout follows the [Sensirion BLE services specification](https://sensirion.github.io/ble-services/), but two production details are not in it: the LED write format (a single byte on characteristic 8101 — the four-byte write the DIY firmware uses is acknowledged but ignored by production firmware 1.5) and the forced-recalibration prefix. Both were recovered from the official MyAmbience app and are documented with provenance in [docs/protocol.md](docs/protocol.md) and [docs/myambience-analysis.md](docs/myambience-analysis.md).
+<!-- ha-marketplace:exclude-end -->
 
-## More details
+## Configure
 
-See the component [README](custom_components/sensirion_gadget/README.md) for usage details, the [SCD4x CO₂ Gadget user guide](https://sensirion.com/media/documents/033FD1CE/617BD95D/Sensirion_CO2_Sensors_SCD4x_CO2_Gadget_User_Guide_1.pdf) and the [MyAmbience manual](https://github.com/Sensirion/myAmbienceManual).
+Open **Settings → Devices & services → Add integration → Sensirion CO₂ Gadget Controls** and select your gadget. The existing Sensirion BLE integration remains separate, so live sensor records and automations are not replaced.
+
+Use **Refresh gadget settings** after settings change elsewhere. Use **Download logged history** whenever you want to synchronize the device's logger. The **Archived samples** sensor reports the number of unique measurements and the external statistic IDs for graphs.
+
+For detailed setup, data paths, and a statistics graph example, see the [component guide](custom_components/sensirion_gadget/README.md). For the BLE interface and authorization limitations, see [protocol notes](custom_components/sensirion_gadget/docs/protocol.md).
+
+This community integration is not maintained or endorsed by Sensirion or the Home Assistant project.
+
+## References
+
+- [Sensirion BLE specification](https://sensirion.github.io/ble-services/)
+- [MyAmbience manual](https://github.com/Sensirion/myAmbienceManual)
+- [Report a problem](https://github.com/chkuendig/hass-sensirion-gadget/issues)
+
+Licensed under [Apache 2.0](LICENSE).

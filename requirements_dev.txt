@@ -1,1 +1,2 @@
-homeassistant
+homeassistant==2026.11.3
+-r requirements_test.txt

@@ -19,7 +19,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     AVAILABLE_SAMPLES, DATA_TRANSFER, FIRMWARE_REVISION, FRC,
-    LED_BRIGHTNESS, LOGGING_INTERVAL, MODEL_NUMBER, REQUESTED_SAMPLES,
+    LED_BRIGHTNESS, LOGGING_INTERVAL, MODEL_NUMBER,
+    REQUESTED_SAMPLES,
 )
 from .archive import HistoryArchive
 from .history_statistics import publish, statistic_ids
@@ -108,11 +109,10 @@ class GadgetCoordinator(DataUpdateCoordinator):
             raise UpdateFailed(str(err)) from err
 
     async def async_set_led(self, brightness: int):
-        """Write the secured one-byte LED value used by MyAmbience.
+        """Write ordinary unsigned LED brightness and verify actual readback.
 
-        MyCO2 firmware takes a single unsigned byte on 8101; the four-byte
-        unsigned write used by the DIY profile is acknowledged but ignored.
-        See docs/protocol.md. The actual readback still decides success.
+        The production gadget may ignore a differently sized write even
+        when it acknowledges the BLE request. Never assume success.
         """
         if not 0 <= brightness <= 255:
             raise HomeAssistantError("LED brightness must be between 0 and 255")
@@ -148,13 +148,11 @@ class GadgetCoordinator(DataUpdateCoordinator):
             })
 
     async def async_recalibrate(self, reference_ppm: int, verification: bytes):
-        """Submit an authorized FRC request once.
+        """Submit one authorized FRC request using the vendor-supplied value.
 
-        MyAmbience 3.9.0 writes [uint16 LE 19637][uint16 LE reference ppm]
-        to 7004 (docs/protocol.md documents the format, including the
-        prefix value). This integration embeds no value: the two-byte
-        verification prefix must be supplied with the request. The write
-        acknowledgement cannot establish that calibration succeeded.
+        The production BLE protocol requires explicit manufacturer
+        authorization. No verification value is embedded or inferred.
+        A GATT acknowledgment does not establish calibration success.
         """
         if len(verification) != 2 or not 400 <= reference_ppm <= 2000:
             raise HomeAssistantError("Invalid authorized recalibration parameters")

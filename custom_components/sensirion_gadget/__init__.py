@@ -62,9 +62,7 @@ async def async_setup(hass, config):
         schema=vol.Schema({
             vol.Required("device_id"): cv.string,
             vol.Required("reference_ppm"): vol.All(vol.Coerce(int), vol.Range(min=400, max=2000)),
-            vol.Required("verification_code"): vol.All(
-                cv.string, vol.Match(r"^[0-9a-fA-F]{4}$")
-            ),
+            vol.Required("verification_code"): vol.All(cv.string, vol.Match(r"^[0-9a-fA-F]{4}$")),
             vol.Required("confirm"): cv.boolean,
         }),
     )
