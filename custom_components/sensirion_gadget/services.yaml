@@ -25,7 +25,7 @@ download_history:
           mode: box
 recalibrate:
   name: Forced recalibration
-  description: Submit a forced recalibration using a known CO₂ reference. This permanently alters sensor calibration; the request is sent once and a BLE acknowledgement is not proof of success. By default the verification prefix matches the format MyAmbience writes (constant 19637, little-endian); override it only if Sensirion provides a different value.
+  description: Submit a forced recalibration using a known CO₂ reference and an explicit verification prefix. This permanently alters sensor calibration; the request is sent once and a BLE acknowledgement is not proof of success. The integration embeds no verification value; the prefix MyAmbience 3.9.0 writes is documented in docs/protocol.md (constant 19637, little-endian).
   fields:
     device_id:
       name: Gadget
@@ -44,10 +44,11 @@ recalibrate:
           unit_of_measurement: ppm
     verification_code:
       name: Verification prefix
-      description: Two bytes in wire order as four hexadecimal digits. Default b54c is the constant MyAmbience 3.9.0 writes before the reference value. HA service-call traces may retain this input.
-      default: b54c
+      description: Two bytes in wire order as four hexadecimal digits; see docs/protocol.md for the documented MyAmbience value. HA service-call traces may retain this input.
+      required: true
       selector:
         text:
+          type: password
     confirm:
       name: Confirm calibration
       description: Confirm that the sensor has been operating for at least three minutes at a stable and independently verified CO₂ concentration, and that you accept the irreversible change.

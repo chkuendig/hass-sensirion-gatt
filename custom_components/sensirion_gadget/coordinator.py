@@ -19,8 +19,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     AVAILABLE_SAMPLES, DATA_TRANSFER, FIRMWARE_REVISION, FRC,
-    FRC_VERIFICATION_PREFIX, LED_BRIGHTNESS, LOGGING_INTERVAL, MODEL_NUMBER,
-    REQUESTED_SAMPLES,
+    LED_BRIGHTNESS, LOGGING_INTERVAL, MODEL_NUMBER, REQUESTED_SAMPLES,
 )
 from .archive import HistoryArchive
 from .history_statistics import publish, statistic_ids
@@ -148,23 +147,22 @@ class GadgetCoordinator(DataUpdateCoordinator):
                 "available_samples": samples,
             })
 
-    async def async_recalibrate(self, reference_ppm: int, verification: bytes | None = None):
+    async def async_recalibrate(self, reference_ppm: int, verification: bytes):
         """Submit an authorized FRC request once.
 
         MyAmbience 3.9.0 writes [uint16 LE 19637][uint16 LE reference ppm]
-        to 7004; the default verification prefix matches that documented
-        format (docs/protocol.md). A caller may still supply a different
-        two-byte value from Sensirion. The write acknowledgement cannot
-        establish that calibration succeeded.
+        to 7004 (docs/protocol.md documents the format, including the
+        prefix value). This integration embeds no value: the two-byte
+        verification prefix must be supplied with the request. The write
+        acknowledgement cannot establish that calibration succeeded.
         """
-        if len(verification or b"") != 2 or not 400 <= reference_ppm <= 2000:
+        if len(verification) != 2 or not 400 <= reference_ppm <= 2000:
             raise HomeAssistantError("Invalid authorized recalibration parameters")
         async with self._connection() as client, asyncio.timeout(20):
             if not client.services.get_characteristic(FRC):
                 raise HomeAssistantError("Forced recalibration is not supported by this firmware")
             await client.write_gatt_char(
-                FRC, (verification or FRC_VERIFICATION_PREFIX) + struct.pack("<H", reference_ppm),
-                response=True,
+                FRC, verification + struct.pack("<H", reference_ppm), response=True
             )
 
     async def async_sync_archive(self, current_file=None, interval_ms=None):

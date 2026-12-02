@@ -1,6 +1,4 @@
-"""GATT UUIDs and constants for the production MyCO2 gadget."""
-
-import struct
+"""GATT UUIDs for the production MyCO2 gadget."""
 
 DOMAIN = "sensirion_gadget"
 
@@ -15,9 +13,5 @@ AVAILABLE_SAMPLES = uuid(0x8002)
 REQUESTED_SAMPLES = uuid(0x8003)
 DATA_TRANSFER = uuid(0x8004)
 FRC = uuid(0x7004)
-# MyAmbience 3.9.0 (firmware 1.5 gadget app) prefixes every forced
-# recalibration with the uint16 little-endian constant 19637. See
-# docs/myambience-analysis.md for the static-analysis provenance.
-FRC_VERIFICATION_PREFIX = struct.pack("<H", 19637)
 FIRMWARE_REVISION = "00002a26-0000-1000-8000-00805f9b34fb"
 MODEL_NUMBER = "00002a24-0000-1000-8000-00805f9b34fb"

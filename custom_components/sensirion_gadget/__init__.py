@@ -9,7 +9,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.service import async_register_admin_service
 
-from .const import DOMAIN, FRC_VERIFICATION_PREFIX
+from .const import DOMAIN
 from .coordinator import GadgetCoordinator
 
 PLATFORMS = [Platform.SENSOR, Platform.BUTTON, Platform.LIGHT]
@@ -53,9 +53,8 @@ async def async_setup(hass, config):
         if call.data["confirm"] is not True:
             raise HomeAssistantError("Confirm that the gadget is stabilized next to a calibrated reference")
         coordinator = coordinator_for(call.data["device_id"])
-        code = call.data["verification_code"]
         await coordinator.async_recalibrate(
-            call.data["reference_ppm"], bytes.fromhex(code) if code else None
+            call.data["reference_ppm"], bytes.fromhex(call.data["verification_code"])
         )
 
     async_register_admin_service(
@@ -63,7 +62,7 @@ async def async_setup(hass, config):
         schema=vol.Schema({
             vol.Required("device_id"): cv.string,
             vol.Required("reference_ppm"): vol.All(vol.Coerce(int), vol.Range(min=400, max=2000)),
-            vol.Optional("verification_code", default=FRC_VERIFICATION_PREFIX.hex()): vol.All(
+            vol.Required("verification_code"): vol.All(
                 cv.string, vol.Match(r"^[0-9a-fA-F]{4}$")
             ),
             vol.Required("confirm"): cv.boolean,

@@ -47,10 +47,11 @@ formats live in [docs/protocol.md](docs/protocol.md) and
   automatically.
 - **Forced recalibration** stays an admin service action — deliberately not a
   UI field, because it is irreversible. It submits one request using a
-  measured, stable CO₂ reference after at least three minutes of operation.
-  The default verification prefix matches the MyAmbience write format
-  (constant 19637, see docs); a Sensirion-issued value can override it. A BLE
-  acknowledgement is not proof of a successful calibration.
+  measured, stable CO₂ reference after at least three minutes of operation
+  and an explicit verification prefix; the integration embeds no
+  manufacturer value (the prefix MyAmbience writes is documented in
+  docs/protocol.md). A BLE acknowledgement is not proof of a successful
+  calibration.
 - Device names in MyAmbience are local to the phone, as the app indicates.
   Rename the HA device locally; no remote GAP name writes or firmware updates
   are implemented.
