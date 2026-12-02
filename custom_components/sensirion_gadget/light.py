@@ -1,7 +1,6 @@
 """The gadget's status LED as a light; HomeKit exports light entities natively."""
 
 from homeassistant.components.light import ColorMode, LightEntity
-from homeassistant.exceptions import HomeAssistantError
 
 from .entity import GadgetEntity
 
@@ -40,9 +39,4 @@ class GadgetLight(GadgetEntity, LightEntity):
         await self._set(0)
 
     async def _set(self, brightness):
-        try:
-            await self.coordinator.async_set_led(brightness)
-        except HomeAssistantError:
-            # The light stays unavailable-to-control but the readback state
-            # above remains whatever the gadget really reported.
-            raise
+        await self.coordinator.async_set_led(brightness)
