@@ -61,8 +61,12 @@ sample indices, so partial exports can still be positioned correctly
 
 ## Firmware updates
 
-The app reboots the gadget into an STM32WB OTA mode and streams firmware
-over BLE. Version metadata and images come from ST's OTA API,
+The app updates the MyCO2 over **Nordic Secure DFU** (service
+`0000fe59-…-00805f9b34fb`; the gadget is Nordic nRF5x, not ESP32 and not the
+STM32WB used by the SHT43 demo board). Version metadata and the release
+payload come from ST's OTA API,
 `https://api.smartobjectserver.com/api/hardware_products/MyCO2/firmware_releases/`
-(`supported_versions` currently lists 1.5 and 1.4). Sensirion publishes no
-firmware file; the integration deliberately implements no OTA path.
+(`supported_versions` currently lists 1.5 and 1.4; the release JSON embeds
+the firmware base64 in its `data` field). Sensirion publishes no firmware
+file; the integration deliberately implements no OTA path. Details:
+[firmware-ota.md](firmware-ota.md).

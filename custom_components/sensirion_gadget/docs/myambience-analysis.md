@@ -25,7 +25,7 @@ features with a `Map<GadgetType, List<GadgetSetting>>`:
 | Advertise sensor data | 8130 | no | no | demo board |
 | Calibration certificate | — | no | no | SHT43 demo board |
 | Battery, serial, firmware | reads | yes | yes | yes |
-| STM32WB firmware OTA | BLE OTA | yes | — | yes |
+| Firmware OTA (Nordic Secure DFU) | BLE DFU | yes | no OTA | yes (varies) |
 
 The string `secredLedBrightness` found in earlier string analysis is the
 enum name of the MyCO2-only secured LED setting (`GadgetSetting` index 1);
@@ -55,12 +55,15 @@ See [protocol.md](protocol.md) for the formats themselves. Provenance:
   `https://api.smartobjectserver.com/api/hardware_products/<type>/firmware_releases/<version>`
   with an `ACCEPT: application/json` header. Live query (2026-12-02) for
   `MyCO2` returns `{"supported_versions":["1.5","1.4"]}`.
-- The updater (`stm32wb_gadget_updater.dart`,
-  `stm32_ota_controller.dart`) reboots the device into STM32WB OTA mode
-  (`rebootStm32wbDeviceToOtaMode`) and streams the image over BLE.
-- There is no Sensirion download page or published firmware file; images
-  come from ST's smart-object OTA service at update time. Restore-after-
-  failed-update is documented only for the SHT43 demo board.
+- The app routes firmware updates per gadget type
+  (`GadgetTypes.fwUpdateProtocol`): **MyCO2 → Nordic Secure DFU** via
+  `package:nordic_dfu`; the SHT43 demo board → the STM32WB FUOTA path in
+  `stm32wb_gadget_updater.dart` / `stm32_ota_controller.dart`; DIY gadgets
+  have no OTA. See [firmware-ota.md](firmware-ota.md) for the full protocol.
+- There is no Sensirion download page or published firmware file; releases
+  (including the base64 firmware in the `data` field) come from ST's
+  smart-object OTA service at update time. Restore-after-failed-update is
+  documented only for the SHT43 demo board.
 
 ## Not found
 
