@@ -1,4 +1,4 @@
-"""Additional GATT controls for Sensirion's production SCD4x gadget."""
+"""Sensirion GATT: connected controls and logger history for Sensirion gadgets."""
 
 import voluptuous as vol
 
@@ -28,7 +28,7 @@ async def async_setup(hass, config):
                 and isinstance(getattr(entry, "runtime_data", None), GadgetCoordinator)
             ):
                 return entry.runtime_data
-        raise HomeAssistantError("This device has no loaded Sensirion CO₂ Gadget Controls entry")
+        raise HomeAssistantError("This device has no loaded Sensirion GATT entry")
 
     async def download(call):
         coordinator = coordinator_for(call.data["device_id"])
@@ -86,8 +86,8 @@ async def async_setup_entry(hass, entry):
     # Expose the manual refresh/download buttons even when only advertisements
     # can currently be received; a weak GATT link must not block setup forever.
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_create_background_task(hass, coordinator.async_refresh(), "read MyCO2 settings")
-    entry.async_create_background_task(hass, coordinator.async_sync_archive(), "merge MyCO2 history")
+    entry.async_create_background_task(hass, coordinator.async_refresh(), "read gadget settings")
+    entry.async_create_background_task(hass, coordinator.async_sync_archive(), "merge gadget history")
     return True
 
 

@@ -98,8 +98,9 @@ exercised by MyAmbience / our integration per the owner's usage list; **"HIDDEN"
 ### Service 0x180A — Device Information (standard Bluetooth base)
 Built by `FUN_0001c038` / `FUN_0001eab4`. Manufacturer Name (0x2A29) =
 `"Sensirion AG"`; Model Number (0x2A24) = `"Sensirion MyCO2"`; Firmware Revision
-(0x2A26) = `"1.5"`; Hardware Revision (0x2A27) = `"2"`; plus a Serial Number read
-from FICR. App uses 0x2A24 / 0x2A26.
+(0x2A26) = `"1.5"`; Hardware Revision (0x2A27) = `"2"`; plus an FICR-derived
+identifier, which the live table shows is **System ID (0x2A23)**. There is no
+Serial Number String (0x2A25). App uses 0x2A24 / 0x2A26.
 
 ### GAP
 Device name set to `"MyCO2"` (`FUN_0001c5b4`, SVC 0x7C =
@@ -108,11 +109,15 @@ the Sensirion manufacturer-specific **advertisement** (the HA built-in Sensirion
 BLE integration consumes this; the per-value GATT read/notify chars above are the
 GATT-side equivalents, which the app does **not** use).
 
-### Nordic DFU / STM32 reboot — not in this image
-- **`fe59` Nordic Secure DFU** and the buttonless DFU char (`8ec9000x`) are **not
-  registered by the application**. No `fe59`/`8ec9`/buttonless strings or UUIDs
-  exist in `Application.bin`. DFU-mode entry lives in the SoftDevice + Nordic
-  bootloader, outside this image; the app exposes no in-app DFU trigger.
+### Nordic DFU / STM32 reboot
+- **Correction (2026-12-03):** the live GATT table *does* contain Nordic's
+  **buttonless Secure DFU characteristic `8e400001-f315-4f60-9fb8-838830daea50`**
+  (write + notify; Nordic's experimental buttonless service, used by the app's `nordic_dfu` plugin option `enableUnsafeExperimentalButtonlessServiceInSecureDfu`). The
+  search below looked for `fe59` and `8ec9000x` (the bonded variant) only, so it
+  missed it. Treat the application as exposing an in-app DFU-mode trigger;
+  where it is registered in the image has not been located.
+- `fe59` / `8ec9000x` themselves were not found in `Application.bin`; the DFU
+  transport proper lives in the SoftDevice + Nordic bootloader.
 - **`0000fe11-…` STM32WB reboot char is absent** (as expected — that path is the
   SHT43 demo board, not the nRF5x MyCO2). The app's STM32 reboot code is a
   different product's path (see [firmware-ota.md](firmware-ota.md)).
@@ -246,6 +251,16 @@ integration scope, but a genuine hidden capability.
 | LED 8101 = plain unsigned brightness, no verification | **Refuted.** 8101 requires the 19637 token; brightness is byte 3 of a 4-byte write. Plain 1-byte/4-byte writes are ACKed and dropped. |
 | DIS 2A24 model / 2A26 firmware used | **Confirmed**; firmware also exposes 2A29/2A27/serial. |
 | No production firmware export / undocumented verification implemented in the integration | Still true of the *integration*; the firmware's own token mechanism is now documented above. |
+
+## Live GATT table cross-check (2026-12-03)
+
+The integration's debug log recorded the full characteristic list of the
+household MyCO2 (F8:EA:DC:3C:67:35, firmware 1.5) on 2026-12-02 23:06. It
+matches the decompiled table above exactly for services 0x1234, 0x2234, 0x7000,
+0x8000 and 0x8100, including properties. The live table also contains the
+standard GAP characteristics (0x2A00/0x2A01/0x2A04), DIS 0x2A29/0x2A24/0x2A27/
+0x2A26/**0x2A23**, and the buttonless DFU characteristic noted above. No
+0x6000/0x6001, 0x8120, 0x8130, 0x8171/0x8172 or battery service is present.
 
 ## Caveats
 

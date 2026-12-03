@@ -87,7 +87,8 @@ On token mismatch the firmware performs no recalibration but still ACKs. FRC is
 ### Device information — service `0x180A` (standard Bluetooth base)
 Model Number `0x2A24` = `"Sensirion MyCO2"`, Firmware Revision `0x2A26` = `"1.5"`
 (used by the integration). Firmware also exposes Manufacturer `0x2A29`
-(`"Sensirion AG"`), Hardware Revision `0x2A27` (`"2"`), and a serial number.
+(`"Sensirion AG"`), Hardware Revision `0x2A27` (`"2"`), and System ID `0x2A23`
+(FICR-derived; there is no `0x2A25` serial string and no `0x6001`).
 
 ## Firmware-only characteristics (registered, not used by the app)
 

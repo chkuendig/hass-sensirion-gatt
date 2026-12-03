@@ -7,7 +7,7 @@ import sqlite3
 import tempfile
 import unittest
 
-path = Path(__file__).resolve().parents[1] / "custom_components/sensirion_gadget/archive.py"
+path = Path(__file__).resolve().parents[1] / "custom_components/sensirion_gatt/archive.py"
 spec = importlib.util.spec_from_file_location("myco2_archive", path)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

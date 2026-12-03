@@ -1,5 +1,5 @@
 {
-  "name": "Sensirion CO2 Gadget Controls",
+  "name": "Sensirion GATT",
   "homeassistant": "2026.11.3",
   "render_readme": true
 }

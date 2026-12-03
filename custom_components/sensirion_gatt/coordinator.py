@@ -14,14 +14,18 @@ from bleak_retry_connector import BleakClientWithServiceCache, establish_connect
 from homeassistant.components import bluetooth
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
-    AVAILABLE_SAMPLES, DATA_TRANSFER, FIRMWARE_REVISION, FRC,
+    AVAILABLE_SAMPLES, DATA_TRANSFER, FIRMWARE_REVISION, FRC, HARDWARE_REVISION,
     LED_BRIGHTNESS, LOGGING_INTERVAL, MODEL_NUMBER,
-    REQUESTED_SAMPLES,
+    REQUESTED_SAMPLES, SERIAL_NUMBER, uuid,
 )
+
+# Suffix shared by every Sensirion vendor characteristic (``0000xxxx-…``).
+SENSIRION_UUID_SUFFIX = uuid(0)[8:]
 from .archive import HistoryArchive
 from .history_statistics import publish, statistic_ids
 from .protocol import (
@@ -41,10 +45,10 @@ class GadgetCoordinator(DataUpdateCoordinator):
         self.address = entry.unique_id
         self.lock = asyncio.Lock()
         self.last_export = None
-        self.archive = HistoryArchive(Path(hass.config.path("sensirion_gadget_history")), self.address)
+        self.archive = HistoryArchive(Path(hass.config.path("sensirion_gatt_history")), self.address)
         self.archive_lock = asyncio.Lock()
         self.archive_summary = None
-        self.store = Store(hass, 1, f"sensirion_gadget.{entry.entry_id}.export")
+        self.store = Store(hass, 1, f"sensirion_gatt.{entry.entry_id}.export")
         self.characteristics = {}
 
     @asynccontextmanager
@@ -65,51 +69,83 @@ class GadgetCoordinator(DataUpdateCoordinator):
                     ch.uuid: list(ch.properties)
                     for svc in client.services for ch in svc.characteristics
                 }
-                _LOGGER.debug("MyCO2 GATT characteristics: %s", self.characteristics)
-                # Production MyCO2 is identified by the LED and logger services.
-                if not (
-                    client.services.get_characteristic(LED_BRIGHTNESS)
-                    and client.services.get_characteristic(DATA_TRANSFER)
-                ):
-                    raise ProtocolError("This is not a supported production MyCO2")
+                _LOGGER.debug("Gadget GATT characteristics: %s", self.characteristics)
+                # Only MyCO2 is verified. Other Sensirion gadgets are accepted
+                # (untested) as long as they expose the Sensirion vendor GATT
+                # base; each feature below checks for its own characteristic.
+                if not any(u.endswith(SENSIRION_UUID_SUFFIX) for u in self.characteristics):
+                    raise ProtocolError("No Sensirion gadget characteristics found")
                 yield client
             except (BleakError, TimeoutError, ProtocolError) as err:
-                raise HomeAssistantError(f"MyCO2 GATT operation failed: {err}") from err
+                raise HomeAssistantError(f"Gadget GATT operation failed: {err}") from err
             finally:
                 if client is not None:
                     try:
                         async with asyncio.timeout(10):
                             await client.disconnect()
                     except (BleakError, TimeoutError) as err:
-                        _LOGGER.debug("MyCO2 disconnect failed: %s", err)
+                        _LOGGER.debug("Gadget disconnect failed: %s", err)
+
+    @staticmethod
+    def _require(client, char_uuid, feature):
+        if not client.services.get_characteristic(char_uuid):
+            raise HomeAssistantError(f"This gadget does not support {feature}")
 
     async def _read_settings(self, client):
-        async def read_text(uuid):
-            if not client.services.get_characteristic(uuid):
-                return None
-            return bytes(await client.read_gatt_char(uuid)).decode("utf-8", "replace").rstrip("\0")
+        def present(char_uuid):
+            return bool(client.services.get_characteristic(char_uuid))
 
-        try:
-            brightness = decode_brightness(bytes(await client.read_gatt_char(LED_BRIGHTNESS)))
-        except ProtocolError as err:
-            _LOGGER.warning("Cannot decode this firmware's LED setting: %s", err)
-            brightness = None
+        async def read_text(char_uuid):
+            if not present(char_uuid):
+                return None
+            return bytes(await client.read_gatt_char(char_uuid)).decode("utf-8", "replace").rstrip("\0")
+
+        async def read_uint(char_uuid, size):
+            if not present(char_uuid):
+                return None
+            return decode_uint(await client.read_gatt_char(char_uuid), size)
+
+        brightness = None
+        if present(LED_BRIGHTNESS):
+            try:
+                brightness = decode_brightness(bytes(await client.read_gatt_char(LED_BRIGHTNESS)))
+            except ProtocolError as err:
+                _LOGGER.warning("Cannot decode this firmware's LED setting: %s", err)
 
         return {
             "led_brightness": brightness,
-            "logging_interval_ms": decode_uint(await client.read_gatt_char(LOGGING_INTERVAL), 4),
-            "available_samples": decode_uint(await client.read_gatt_char(AVAILABLE_SAMPLES), 2),
+            "logging_interval_ms": await read_uint(LOGGING_INTERVAL, 4),
+            "available_samples": await read_uint(AVAILABLE_SAMPLES, 2),
             "firmware": await read_text(FIRMWARE_REVISION),
+            "hardware": await read_text(HARDWARE_REVISION),
             "model": await read_text(MODEL_NUMBER),
-            "frc_present": bool(client.services.get_characteristic(FRC)),
+            "serial": await read_text(SERIAL_NUMBER),
+            "frc_present": present(FRC),
         }
+
+    def _update_device_registry(self, data):
+        """Entities capture DeviceInfo before the first GATT read; push it now."""
+        fields = {
+            "sw_version": data.get("firmware"),
+            "hw_version": data.get("hardware"),
+            "serial_number": data.get("serial"),
+            "model": data.get("model"),
+        }
+        fields = {key: value for key, value in fields.items() if value}
+        if not fields:
+            return
+        registry = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(registry, self.config_entry.entry_id):
+            registry.async_update_device(device.id, **fields)
 
     async def _async_update_data(self):
         try:
             async with self._connection() as client, asyncio.timeout(30):
-                return await self._read_settings(client)
+                data = await self._read_settings(client)
         except (HomeAssistantError, TimeoutError) as err:
             raise UpdateFailed(str(err)) from err
+        self._update_device_registry(data)
+        return data
 
     async def async_set_led(self, brightness: int):
         """Write the secured LED brightness and verify actual readback.
@@ -122,6 +158,7 @@ class GadgetCoordinator(DataUpdateCoordinator):
         if not 0 <= brightness <= 255:
             raise HomeAssistantError("LED brightness must be between 0 and 255")
         async with self._connection() as client, asyncio.timeout(20):
+            self._require(client, LED_BRIGHTNESS, "LED brightness")
             old = decode_brightness(bytes(await client.read_gatt_char(LED_BRIGHTNESS)))
             if old != brightness:
                 await client.write_gatt_char(
@@ -139,6 +176,7 @@ class GadgetCoordinator(DataUpdateCoordinator):
         if not 5 <= seconds <= 86400:
             raise HomeAssistantError("Logging interval is outside the supported input range")
         async with self._connection() as client, asyncio.timeout(30):
+            self._require(client, LOGGING_INTERVAL, "a logging interval")
             old = decode_uint(await client.read_gatt_char(LOGGING_INTERVAL), 4)
             if old != seconds * 1000:
                 await client.write_gatt_char(
@@ -164,8 +202,7 @@ class GadgetCoordinator(DataUpdateCoordinator):
         if len(verification) != 2 or not 400 <= reference_ppm <= 2000:
             raise HomeAssistantError("Invalid authorized recalibration parameters")
         async with self._connection() as client, asyncio.timeout(20):
-            if not client.services.get_characteristic(FRC):
-                raise HomeAssistantError("Forced recalibration is not supported by this firmware")
+            self._require(client, FRC, "forced recalibration")
             await client.write_gatt_char(
                 FRC, verification + struct.pack("<H", reference_ppm), response=True
             )
@@ -189,6 +226,8 @@ class GadgetCoordinator(DataUpdateCoordinator):
         if not 1 <= max_samples <= 65535:
             raise HomeAssistantError("Sample limit must be between 1 and 65535")
         async with self._connection() as client, asyncio.timeout(900):
+            for char_uuid in (AVAILABLE_SAMPLES, REQUESTED_SAMPLES, DATA_TRANSFER):
+                self._require(client, char_uuid, "logger history download")
             available = decode_uint(await client.read_gatt_char(AVAILABLE_SAMPLES), 2)
             if not available:
                 raise HomeAssistantError("The gadget has no logged samples")
@@ -245,7 +284,7 @@ class GadgetCoordinator(DataUpdateCoordinator):
             return result
 
     def _save_csv(self, samples, interval_ms, expected_samples):
-        folder = Path(self.hass.config.path("sensirion_gadget_history"))
+        folder = Path(self.hass.config.path("sensirion_gatt_history"))
         folder.mkdir(mode=0o700, exist_ok=True)
         complete = len(samples) == expected_samples
         suffix = "" if complete else "_partial"

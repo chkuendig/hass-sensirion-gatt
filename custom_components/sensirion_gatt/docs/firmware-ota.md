@@ -115,10 +115,13 @@ STM32WB-based Sensirion products: MyCO2, SHT40-Gadget, AQ-Minion, SHT43-DB).
   `0000fe59-0000-1000-8000-00805f9b34fb`, DFU Control Point
   `8ec90001-f315-4f60-9fb8-83883039ea50` (write/indicate, op-code state
   machine), DFU Packet `8ec90002-…` (write w/o response, 244-byte default
-  PRN chunks), optional buttonless `8ec90003-…`. How the production MyCO2
-  enters DFU mode (buttonless characteristic vs. physical action):
-  **unknown** — the app hands the address/zip to the plugin and the plugin
-  scans for the DFU-mode device.
+  PRN chunks), optional buttonless `8ec90003-…`. **How MyCO2 enters DFU mode
+  (resolved 2026-12-03):** firmware 1.5 exposes Nordic's *experimental*
+  buttonless DFU characteristic `8e400001-f315-4f60-9fb8-838830daea50`
+  (write + notify) in its live GATT table, the characteristic the plugin
+  drives when `enableUnsafeExperimentalButtonlessServiceInSecureDfu` is set.
+  Whether the app actually passes `true` for that option was not traced; the
+  plugin then scans for the DFU-mode device (address + 1).
 
 ### SHT43-DB path — the STM32WB FUOTA protocol (`stm32_ota_controller.dart`)
 

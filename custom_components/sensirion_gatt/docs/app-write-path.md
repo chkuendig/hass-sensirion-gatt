@@ -355,8 +355,8 @@ W=write with response, S=subscribe/notify). Code locations are in
 
 | Char | Service | Op | Role |
 |------|---------|----|------|
-| `1235` | `1234` | S | temperature notifications |
-| `2235` | `2234` | S | humidity notifications |
+| `1235` | `1234` | S | humidity notifications (`SignalType` "RH", closure `0x7ddb24`) |
+| `2235` | `2234` | S | temperature notifications (`SignalType` "T", closure `0x7ddb48`) |
 | `f235` | `f234` | W | sync current time |
 | `f236` | `f234` | R/W | oldest-sample timestamp (ms) |
 | `f237` | `f234` | R/W | newest-sample timestamp (ms) |
@@ -410,6 +410,31 @@ W=write with response, S=subscribe/notify). Code locations are in
   uses; capability is instead resolved per gadget type.
 
 ---
+
+## 10. Reconciliation with firmware 1.5 and the live GATT table (2026-12-03)
+
+Cross-checked against [firmware-decompilation.md](firmware-decompilation.md) and
+the characteristic list the integration logged from the household MyCO2
+(F8:EA:DC:3C:67:35, firmware 1.5) on 2026-12-02:
+
+- **LED `8101` and FRC `7004` payloads: confirmed** by the firmware handlers, and
+  the LED write `B5 4C 00 VV` is confirmed on hardware (readback matched).
+- **Not present on MyCO2:** `6000/6001` (serial), `8120`, `8130`, `8171`, `8172`,
+  and battery `180f`. The "MyCO2 / modern Gadget protocol" table in §8 lists what
+  the shared `GadgetController` code can touch across gadget types; on MyCO2
+  only `8101`, `7004`, `2a26` (plus the logger) exist. MyCO2's Device Information
+  carries `2a23` System ID (FICR-derived) but no `2a25` serial string.
+- **Legacy T/RH services:** an earlier revision of this table swapped them;
+  `1234/1235` is humidity and `2234/2235` is temperature, in the app and in the
+  firmware labels. MyCO2 1.5 registers both (read + notify).
+- **MCU:** MyCO2 is a Nordic nRF5x. The app's STM32WB OTA path (`fe11`, `fe20`)
+  belongs to the SHT43 demo board. MyCO2 does expose Nordic's experimental
+  buttonless DFU characteristic `8e400001-f315-4f60-9fb8-838830daea50`; the app
+  touches it only indirectly, through the `nordic_dfu` plugin's experimental
+  buttonless option (see [firmware-ota.md](firmware-ota.md)).
+- **Firmware-only characteristics** the app never touches: `7001` CO₂, `7002`
+  feature set, `7003` SCD4x serial, `7005` (token-gated SCD command), `7006`,
+  `8102` (token-gated 8-byte mode), `8110` "Ping Minion".
 
 ## Caveats & explicit unknowns
 

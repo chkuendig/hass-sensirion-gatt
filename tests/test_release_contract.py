@@ -7,7 +7,7 @@ import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENT = ROOT / "custom_components" / "sensirion_gadget"
+COMPONENT = ROOT / "custom_components" / "sensirion_gatt"
 
 
 class ReleaseContractTests(unittest.TestCase):

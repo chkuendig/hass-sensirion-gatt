@@ -7,7 +7,7 @@ download_history:
       required: true
       selector:
         device:
-          integration: sensirion_gadget
+          integration: sensirion_gatt
     allow_partial:
       name: Allow incomplete download
       description: Save received samples if notifications are missed. Missing sample timestamps remain gaps; file and metadata clearly indicate that the export is incomplete.
@@ -32,7 +32,7 @@ recalibrate:
       required: true
       selector:
         device:
-          integration: sensirion_gadget
+          integration: sensirion_gatt
     reference_ppm:
       name: Measured reference CO₂ (ppm)
       required: true
@@ -64,7 +64,7 @@ set_logging_interval:
       required: true
       selector:
         device:
-          integration: sensirion_gadget
+          integration: sensirion_gatt
     seconds:
       name: Interval in seconds
       description: Use one of the intervals offered by the MyAmbience app (for example 300 seconds).

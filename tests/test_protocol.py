@@ -7,7 +7,7 @@ import struct
 import sys
 import unittest
 
-path = Path(__file__).resolve().parents[1] / "custom_components/sensirion_gadget/protocol.py"
+path = Path(__file__).resolve().parents[1] / "custom_components/sensirion_gatt/protocol.py"
 spec = importlib.util.spec_from_file_location("myco2_protocol", path)
 protocol = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = protocol

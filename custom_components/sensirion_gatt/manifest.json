@@ -1,6 +1,6 @@
 {
-  "domain": "sensirion_gadget",
-  "name": "Sensirion CO₂ Gadget Controls",
+  "domain": "sensirion_gatt",
+  "name": "Sensirion GATT",
   "bluetooth": [
     {
       "connectable": true,
@@ -29,5 +29,5 @@
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/chkuendig/hass-sensirion-gadget/issues",
-  "version": "0.3.2"
+  "version": "0.4.0"
 }

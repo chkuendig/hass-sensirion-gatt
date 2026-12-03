@@ -9,13 +9,23 @@ and [catalog submission guide](https://contributors.home-assistant.io/marketplac
 
 ## Suggested GitHub repository metadata
 
-- Description: Home Assistant connected controls and deduplicated logger
-  history for Sensirion MyCO2 SCD4x CO₂ gadgets.
+- Description: Sensirion GATT — Home Assistant connected controls and
+  deduplicated logger history for Sensirion gadgets (MyCO2 / SCD4x tested).
 - Topics: `home-assistant`, `home-assistant-marketplace`, `home-assistant-custom-component`,
   `sensirion`, `scd4x`, `bluetooth-le`, `co2`, `air-quality`.
 - Issues: enabled; repository: public, not archived.
 
-## Candidate release notes — 0.3.1
+## Candidate release notes — 0.4.0
+
+- **Breaking:** domain renamed `sensirion_gadget` → `sensirion_gatt`, display
+  name "Sensirion GATT", to pair with the built-in `sensirion_ble`. Existing
+  installs need their config entry migrated (or removed and re-added).
+- SHT4x and SHT31 Smart Gadgets can be added manually (untested); features
+  appear only when the gadget exposes the matching characteristic.
+- Firmware, hardware revision and model are written to the device registry
+  after each settings read (previously never stored).
+
+## Release notes — 0.3.1
 
 - Native Marketplace setup links, manifest categories and brand sizes.
 - Remove a redundant pin to the Bluetooth connector already supplied by HA.
@@ -28,7 +38,8 @@ and [catalog submission guide](https://contributors.home-assistant.io/marketplac
 
 ## Publication checklist
 
-- [x] One integration under `custom_components/sensirion_gadget`.
+- [x] One integration under `custom_components/sensirion_gatt` (domain renamed
+  from `sensirion_gadget` in 0.4.0, before catalog submission).
 - [x] Manifest with version, categories, documentation, issue tracker,
   codeowners and English translation.
 - [x] Root `hacs.json` and Marketplace-focused README.
