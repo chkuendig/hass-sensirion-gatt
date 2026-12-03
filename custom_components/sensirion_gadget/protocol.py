@@ -28,6 +28,25 @@ def decode_brightness(data: bytes) -> int:
     return value
 
 
+# LED verification constant for the production MyCO2 ("secured" LED path).
+# Recovered from MyAmbience 3.9.0 (blutter) and independently confirmed against
+# firmware 1.5 (Ghidra): the gadget validates the first two bytes against 19637
+# and applies byte 3 as the 0–255 brightness; byte 2 is reserved. A write in any
+# other size/layout is ACKed over GATT but silently ignored — the failure mode
+# behind the earlier 1-byte attempt. The same 19637 constant also gates FRC, but
+# unlike the irreversible FRC write this is a reversible display setting, so the
+# encoding is embedded here (required for a working light entity) rather than
+# supplied per call. See docs/protocol.md.
+LED_VERIFICATION = 19637
+
+
+def encode_brightness(value: int) -> bytes:
+    """Build the 4-byte secured LED write ``B5 4C 00 VV`` for the MyCO2."""
+    if not 0 <= value <= 255:
+        raise ProtocolError("LED brightness must be between 0 and 255")
+    return LED_VERIFICATION.to_bytes(2, "little") + bytes([0x00, value])
+
+
 @dataclass(frozen=True)
 class HistoryHeader:
     sample_type: int

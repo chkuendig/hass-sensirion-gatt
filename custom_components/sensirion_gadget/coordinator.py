@@ -24,7 +24,10 @@ from .const import (
 )
 from .archive import HistoryArchive
 from .history_statistics import publish, statistic_ids
-from .protocol import HistoryDecoder, HistoryHeader, ProtocolError, decode_brightness, decode_uint
+from .protocol import (
+    HistoryDecoder, HistoryHeader, ProtocolError,
+    decode_brightness, decode_uint, encode_brightness,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -109,17 +112,21 @@ class GadgetCoordinator(DataUpdateCoordinator):
             raise UpdateFailed(str(err)) from err
 
     async def async_set_led(self, brightness: int):
-        """Write ordinary unsigned LED brightness and verify actual readback.
+        """Write the secured LED brightness and verify actual readback.
 
-        The production gadget may ignore a differently sized write even
-        when it acknowledges the BLE request. Never assume success.
+        The production MyCO2 requires the 4-byte ``B5 4C 00 VV`` format
+        (19637 verification prefix); any other size/layout is ACKed over
+        BLE but silently ignored, so the readback is the only proof of
+        success. Never assume success from the write ACK alone.
         """
         if not 0 <= brightness <= 255:
             raise HomeAssistantError("LED brightness must be between 0 and 255")
         async with self._connection() as client, asyncio.timeout(20):
             old = decode_brightness(bytes(await client.read_gatt_char(LED_BRIGHTNESS)))
             if old != brightness:
-                await client.write_gatt_char(LED_BRIGHTNESS, bytes([brightness]), response=True)
+                await client.write_gatt_char(
+                    LED_BRIGHTNESS, encode_brightness(brightness), response=True
+                )
                 await asyncio.sleep(0.5)
             readback = decode_brightness(bytes(await client.read_gatt_char(LED_BRIGHTNESS)))
             if self.data is not None:

@@ -29,5 +29,5 @@
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/chkuendig/hass-sensirion-gadget/issues",
-  "version": "0.3.1"
+  "version": "0.3.2"
 }

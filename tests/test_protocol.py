@@ -34,6 +34,15 @@ class ProtocolTests(unittest.TestCase):
             with self.assertRaises(protocol.ProtocolError):
                 protocol.decode_brightness(raw)
 
+    def test_encode_brightness_secured_format(self):
+        # MyCO2 secured LED write: 19637 token (LE) + reserved 0 + value byte.
+        self.assertEqual(protocol.encode_brightness(0x40), b"\xb5\x4c\x00\x40")
+        self.assertEqual(protocol.encode_brightness(0), b"\xb5\x4c\x00\x00")
+        self.assertEqual(protocol.encode_brightness(255), b"\xb5\x4c\x00\xff")
+        for bad in (-1, 256):
+            with self.assertRaises(protocol.ProtocolError):
+                protocol.encode_brightness(bad)
+
     def test_newest_and_partial_final_packet(self):
         h = protocol.HistoryHeader.parse(header(), NOW)
         d = protocol.HistoryDecoder(h)
