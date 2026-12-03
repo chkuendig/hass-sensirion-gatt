@@ -49,7 +49,7 @@ The MyCO2 1.5 firmware also exposes characteristics that are deliberately left o
 <!-- ha-marketplace:exclude-start -->
 ## Installation via Home Assistant Marketplace
 
-[![Open the repository in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=chkuendig&repository=hass-sensirion-gadget&category=integration)
+[![Open the repository in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=chkuendig&repository=hass-sensirion-gatt&category=integration)
 
 Requires Home Assistant 2026.11.3 or later. Open the link above or **Settings → Marketplace → Add from link**, select the repository, then install the integration. Restart Home Assistant if prompted.
 
@@ -70,6 +70,6 @@ This community integration is not maintained or endorsed by Sensirion or the Hom
 - [Sensirion BLE integration](https://www.home-assistant.io/integrations/sensirion_ble/)
 - [Sensirion BLE specification](https://sensirion.github.io/ble-services/)
 - [MyAmbience manual](https://github.com/Sensirion/myAmbienceManual)
-- [Report a problem](https://github.com/chkuendig/hass-sensirion-gadget/issues)
+- [Report a problem](https://github.com/chkuendig/hass-sensirion-gatt/issues)
 
 Licensed under [Apache 2.0](LICENSE).

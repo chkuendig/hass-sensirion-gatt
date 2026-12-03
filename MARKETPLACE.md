@@ -54,7 +54,7 @@ and [catalog submission guide](https://contributors.home-assistant.io/marketplac
   release candidate, and verify both pass.
 - [ ] Publish full GitHub release matching the manifest version.
 - [ ] Use the owner's account to submit the catalog PR, alphabetically
-  adding `chkuendig/hass-sensirion-gadget` to the `integration` list in
+  adding `chkuendig/hass-sensirion-gatt` to the `integration` list in
   `hacs/default`. Follow the current template and include links to the
   release and actual successful HACS/hassfest runs. Do not claim checks pass
   before they have run.

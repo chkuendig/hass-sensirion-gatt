@@ -25,9 +25,9 @@
     "persistent_notification",
     "recorder"
   ],
-  "documentation": "https://github.com/chkuendig/hass-sensirion-gadget",
+  "documentation": "https://github.com/chkuendig/hass-sensirion-gatt",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/chkuendig/hass-sensirion-gadget/issues",
+  "issue_tracker": "https://github.com/chkuendig/hass-sensirion-gatt/issues",
   "version": "0.4.0"
 }
